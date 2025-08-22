@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home Depot Town Hall Survey</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #FF6600 0%, #FF8C42 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px 30px;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 16px;
+            line-height: 1.5;
+        }
+
+        .form-group {
+            margin-bottom: 30px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .subtitle {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 15px;
+            font-style: italic;
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            padding: 15px;
+            background: #f8f9fa;
+            border: 2px solid #e1e5e9;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            position: relative;
+            font-weight: normal;
+            margin-bottom: 0;
+        }
+
+        .checkbox-label:hover {
+            background: #fff3e6;
+            border-color: #FF6600;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 102, 0, 0.2);
+        }
+
+        .checkbox-label input[type="checkbox"] {
+            position: absolute;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .checkmark {
+            height: 22px;
+            width: 22px;
+            background-color: #fff;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            margin-right: 15px;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .checkbox-label input:checked ~ .checkmark {
+            background-color: #FF6600;
+            border-color: #FF6600;
+        }
+
+        .checkbox-label input:checked ~ .checkmark:after {
+            content: "";
+            position: absolute;
+            display: block;
+            left: 7px;
+            top: 3px;
+            width: 6px;
+            height: 10px;
+            border: solid white;
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg);
+        }
+
+        .checkbox-label input:checked {
+            background-color: #fff3e6;
+            border-color: #FF6600;
+        }
+
+        select, textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 12px;
+            font-size: 16px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            background: #fff;
+        }
+
+        select:focus, textarea:focus {
+            outline: none;
+            border-color: #FF6600;
+            box-shadow: 0 0 0 3px rgba(255, 102, 0, 0.1);
+            transform: translateY(-1px);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #FF6600 0%, #FF8C42 100%);
+            color: white;
+            border: none;
+            padding: 18px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(255, 102, 0, 0.3);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .privacy-note {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 25px;
+            font-size: 14px;
+            color: #6c757d;
+            text-align: center;
+        }
+
+        .privacy-note .lock-icon {
+            font-size: 20px;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .success-message {
+            display: none;
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+            color: #155724;
+            text-align: center;
+        }
+
+        .character-count {
+            text-align: right;
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 30px 20px;
+                margin: 10px;
+            }
+            
+            .header h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧡 Home Depot Town Hall Survey</h1>
+            <p>Your honest feedback helps us build a better workplace for everyone. All responses are completely anonymous.</p>
+        </div>
+
+        <div class="privacy-note">
+            <span class="lock-icon">🔒</span>
+            <strong>100% Anonymous & Confidential</strong><br>
+            No personal information is collected or tracked. Your submission cannot be traced back to you.
+        </div>
+
+        <form id="feedbackForm">
+            <div class="form-group">
+                <label for="question1">1. Who does a good job recognizing associates?</label>
+                <div class="subtitle">Select all that apply</div>
+                <div class="checkbox-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="recognition_good" value="management">
+                        <span class="checkmark"></span>
+                        🏢 Management
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="recognition_good" value="cxm">
+                        <span class="checkmark"></span>
+                        👤 CXM (Customer Experience Manager)
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="recognition_good" value="supervisors">
+                        <span class="checkmark"></span>
+                        👨‍💼 Supervisors
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="recognition_good" value="associates">
+                        <span class="checkmark"></span>
+                        🤝 Fellow Associates
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="recognition_good" value="none">
+                        <span class="checkmark"></span>
+                        ❌ None of the above
+                    </label>
+                </div>
+                <div style="margin-top: 15px;">
+                    <label for="q1_comments" style="font-size: 14px; font-weight: 500;">Care to name anyone specifically? (Optional)</label>
+                    <textarea 
+                        id="q1_comments" 
+                        name="q1_comments" 
+                        placeholder="You can mention specific names of people who do a great job recognizing associates..."
+                        style="min-height: 80px; margin-top: 8px;"
+                        maxlength="500"
+                    ></textarea>
+                    <div class="character-count">
+                        <span id="q1CharCount">0</span>/500 characters
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="question2">2. Anyone who does NOT do a good job recognizing associates?</label>
+                <div class="subtitle">Select all that apply</div>
+                <div class="checkbox-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="recognition_poor" value="management">
+                        <span class="checkmark"></span>
+                        🏢 Management
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="recognition_poor" value="cxm">
+                        <span class="checkmark"></span>
+                        👤 CXM (Customer Experience Manager)
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="recognition_poor" value="supervisors">
+                        <span class="checkmark"></span>
+                        👨‍💼 Supervisors
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="recognition_poor" value="associates">
+                        <span class="checkmark"></span>
+                        🤝 Fellow Associates
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="recognition_poor" value="everyone_good">
+                        <span class="checkmark"></span>
+                        ✅ Everyone does a good job
+                    </label>
+                </div>
+                <div style="margin-top: 15px;">
+                    <label for="q2_comments" style="font-size: 14px; font-weight: 500;">Care to name anyone specifically? (Optional)</label>
+                    <textarea 
+                        id="q2_comments" 
+                        name="q2_comments" 
+                        placeholder="You can mention specific names if you feel comfortable doing so..."
+                        style="min-height: 80px; margin-top: 8px;"
+                        maxlength="500"
+                    ></textarea>
+                    <div class="character-count">
+                        <span id="q2CharCount">0</span>/500 characters
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="question3">3. How often do you receive recognition?</label>
+                <select id="question3" name="recognition_frequency" required>
+                    <option value="">Select frequency...</option>
+                    <option value="daily">📅 Daily</option>
+                    <option value="weekly">📅 Weekly</option>
+                    <option value="monthly">📅 Monthly</option>
+                    <option value="rarely">⏰ Rarely</option>
+                    <option value="never">❌ Never</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="additional_comments">Additional Comments (Optional)</label>
+                <textarea 
+                    id="additional_comments" 
+                    name="additional_comments" 
+                    placeholder="Share any additional thoughts about recognition at our store. What would make you feel more valued as an associate?"
+                    maxlength="1000"
+                ></textarea>
+                <div class="character-count">
+                    <span id="charCount">0</span>/1000 characters
+                </div>
+            </div>
+
+            <button type="submit" class="submit-btn">Submit Survey</button>
+        </form>
+
+        <div id="successMessage" class="success-message">
+            <strong>✅ Thank you!</strong><br>
+            Your survey has been submitted successfully. We appreciate your honest feedback and will use it to improve recognition in our store.
+        </div>
+    </div>
+
+    <script>
+        // Character counters for all text areas
+        const textareas = [
+            { element: document.getElementById('q1_comments'), counter: document.getElementById('q1CharCount') },
+            { element: document.getElementById('q2_comments'), counter: document.getElementById('q2CharCount') },
+            { element: document.getElementById('additional_comments'), counter: document.getElementById('charCount') }
+        ];
+
+        textareas.forEach(({element, counter}) => {
+            if (element && counter) {
+                element.addEventListener('input', function() {
+                    const currentLength = this.value.length;
+                    counter.textContent = currentLength;
+                    
+                    const maxLength = this.getAttribute('maxlength');
+                    if (currentLength > maxLength * 0.8) {
+                        counter.style.color = '#dc3545';
+                    } else if (currentLength > maxLength * 0.6) {
+                        counter.style.color = '#fd7e14';
+                    } else {
+                        counter.style.color = '#666';
+                    }
+                });
+            }
+        });
+
+        // Form submission
+        document.getElementById('feedbackForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            
+            // Collect checkbox values
+            const recognitionGood = Array.from(document.querySelectorAll('input[name="recognition_good"]:checked')).map(cb => cb.value);
+            const recognitionPoor = Array.from(document.querySelectorAll('input[name="recognition_poor"]:checked')).map(cb => cb.value);
+            
+            const surveyData = {
+                recognition_good: recognitionGood,
+                recognition_poor: recognitionPoor,
+                q1_comments: formData.get('q1_comments'),
+                q2_comments: formData.get('q2_comments'),
+                recognition_frequency: formData.get('recognition_frequency'),
+                additional_comments: formData.get('additional_comments'),
+                timestamp: new Date().toISOString()
+            };
+
+            // In a real implementation, you would send this data to your server
+            console.log('Survey submitted:', surveyData);
+            
+            // You could use fetch() to send to your backend:
+            /*
+            fetch('/submit-survey', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(surveyData)
+            }).then(response => {
+                if (response.ok) {
+                    showSuccessMessage();
+                }
+            });
+            */
+            
+            // For demo purposes, just show success
+            showSuccessMessage();
+        });
+
+        function showSuccessMessage() {
+            document.getElementById('feedbackForm').style.display = 'none';
+            document.getElementById('successMessage').style.display = 'block';
+            
+            // Reset form after a delay and show it again
+            setTimeout(() => {
+                document.getElementById('feedbackForm').style.display = 'block';
+                document.getElementById('successMessage').style.display = 'none';
+                document.getElementById('feedbackForm').reset();
+                if (charCount) {
+                    charCount.textContent = '0';
+                    charCount.style.color = '#666';
+                }
+                // Reset other character counters
+                const q1CharCount = document.getElementById('q1CharCount');
+                const q2CharCount = document.getElementById('q2CharCount');
+                if (q1CharCount) {
+                    q1CharCount.textContent = '0';
+                    q1CharCount.style.color = '#666';
+                }
+                if (q2CharCount) {
+                    q2CharCount.textContent = '0';
+                    q2CharCount.style.color = '#666';
+                }
+            }, 8000);
+        }
+
+        // Add some interactive animations
+        document.querySelectorAll('select, textarea').forEach(element => {
+            element.addEventListener('focus', function() {
+                this.parentElement.style.transform = 'translateY(-2px)';
+            });
+            
+            element.addEventListener('blur', function() {
+                this.parentElement.style.transform = 'translateY(0);
+            });
+        });
+
+        // Checkbox interactions
+        document.querySelectorAll('.checkbox-label').forEach(label => {
+            label.addEventListener('click', function(e) {
+                if (e.target.type !== 'checkbox') {
+                    const checkbox = this.querySelector('input[type="checkbox"]');
+                    checkbox.checked = !checkbox.checked;
+                }
+            });
+        });
+    </script>
+</body>
+</html>
