@@ -254,7 +254,7 @@
             No personal information is collected or tracked. Your submission cannot be traced back to you.
         </div>
 
-        <form id="feedbackForm">
+        <form id="feedbackForm" action="https://formspree.io/f/mqalrgev" method="POST">
             <div class="form-group">
                 <label for="question1">1. Who does a good job recognizing associates?</label>
                 <div class="subtitle">Select all that apply</div>
@@ -358,15 +358,16 @@
             </div>
 
             <div class="form-group">
-                <label for="additional_comments">Additional Comments (Optional)</label>
+                <label for="open_feedback">Anything else on your mind?</label>
                 <textarea 
-                    id="additional_comments" 
-                    name="additional_comments" 
-                    placeholder="Share any additional thoughts about recognition at our store. What would make you feel more valued as an associate?"
+                    id="open_feedback" 
+                    name="open_feedback" 
+                    placeholder="Share any other thoughts, ideas, concerns, or feedback with management. This is your chance to speak openly about anything at all..."
                     maxlength="1000"
+                    style="min-height: 100px;"
                 ></textarea>
                 <div class="character-count">
-                    <span id="charCount">0</span>/1000 characters
+                    <span id="openCharCount">0</span>/1000 characters
                 </div>
             </div>
 
@@ -384,7 +385,7 @@
         const textareas = [
             { element: document.getElementById('q1_comments'), counter: document.getElementById('q1CharCount') },
             { element: document.getElementById('q2_comments'), counter: document.getElementById('q2CharCount') },
-            { element: document.getElementById('additional_comments'), counter: document.getElementById('charCount') }
+            { element: document.getElementById('open_feedback'), counter: document.getElementById('openCharCount') }
         ];
 
         textareas.forEach(({element, counter}) => {
@@ -411,40 +412,38 @@
             
             const formData = new FormData(this);
             
-            // Collect checkbox values
-            const recognitionGood = Array.from(document.querySelectorAll('input[name="recognition_good"]:checked')).map(cb => cb.value);
-            const recognitionPoor = Array.from(document.querySelectorAll('input[name="recognition_poor"]:checked')).map(cb => cb.value);
+            // Collect checkbox values into comma-separated strings for Formspree
+            const recognitionGood = Array.from(document.querySelectorAll('input[name="recognition_good"]:checked')).map(cb => cb.value).join(', ');
+            const recognitionPoor = Array.from(document.querySelectorAll('input[name="recognition_poor"]:checked')).map(cb => cb.value).join(', ');
             
-            const surveyData = {
-                recognition_good: recognitionGood,
-                recognition_poor: recognitionPoor,
-                q1_comments: formData.get('q1_comments'),
-                q2_comments: formData.get('q2_comments'),
-                recognition_frequency: formData.get('recognition_frequency'),
-                additional_comments: formData.get('additional_comments'),
-                timestamp: new Date().toISOString()
-            };
+            // Create form data for Formspree
+            const formspreeData = new FormData();
+            formspreeData.append('recognition_good', recognitionGood || 'None selected');
+            formspreeData.append('recognition_poor', recognitionPoor || 'None selected');
+            formspreeData.append('q1_comments', formData.get('q1_comments') || '');
+            formspreeData.append('q2_comments', formData.get('q2_comments') || '');
+            formspreeData.append('open_feedback', formData.get('open_feedback') || '');
+            formspreeData.append('recognition_frequency', formData.get('recognition_frequency'));
+            formspreeData.append('additional_comments', formData.get('additional_comments') || '');
+            formspreeData.append('timestamp', new Date().toLocaleString());
 
-            // In a real implementation, you would send this data to your server
-            console.log('Survey submitted:', surveyData);
-            
-            // You could use fetch() to send to your backend:
-            /*
-            fetch('/submit-survey', {
+            // Send to Formspree
+            fetch('https://formspree.io/f/mqalrgev', {
                 method: 'POST',
+                body: formspreeData,
                 headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(surveyData)
+                    'Accept': 'application/json'
+                }
             }).then(response => {
                 if (response.ok) {
                     showSuccessMessage();
+                } else {
+                    alert('There was a problem submitting your survey. Please try again.');
                 }
+            }).catch(error => {
+                console.error('Error:', error);
+                alert('There was a problem submitting your survey. Please try again.');
             });
-            */
-            
-            // For demo purposes, just show success
-            showSuccessMessage();
         });
 
         function showSuccessMessage() {
@@ -463,6 +462,7 @@
                 // Reset other character counters
                 const q1CharCount = document.getElementById('q1CharCount');
                 const q2CharCount = document.getElementById('q2CharCount');
+                const openCharCount = document.getElementById('openCharCount');
                 if (q1CharCount) {
                     q1CharCount.textContent = '0';
                     q1CharCount.style.color = '#666';
@@ -470,6 +470,10 @@
                 if (q2CharCount) {
                     q2CharCount.textContent = '0';
                     q2CharCount.style.color = '#666';
+                }
+                if (openCharCount) {
+                    openCharCount.textContent = '0';
+                    openCharCount.style.color = '#666';
                 }
             }, 8000);
         }
